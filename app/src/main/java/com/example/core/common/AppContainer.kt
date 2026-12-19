@@ -1,10 +1,10 @@
 package com.example.core.common
 
 import android.content.Context
+import com.example.core.storage.DemoDataSeeder
 import com.example.core.storage.WorkspaceStorage
 import com.example.database.MysqlClient
 import com.example.database.OpenHostDatabase
-import com.example.database.SiteEntity
 import com.example.database.SqliteManager
 import com.example.filedrop.FileDropHandler
 import com.example.inspector.RequestInspectorStore
@@ -14,6 +14,9 @@ import com.example.transfer.FileTransferHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -28,9 +31,13 @@ class AppContainer(context: Context) {
     val storage = WorkspaceStorage(appContext)
     val database = OpenHostDatabase.getInstance(appContext)
     val sqliteManager = SqliteManager(storage.databasesDir)
+    val demoDataSeeder = DemoDataSeeder(storage, database, sqliteManager)
     val mysqlClient = MysqlClient()
     val phpRuntime = PhpRuntimeManager(appContext, storage.runtimeDir)
     val requestInspector = RequestInspectorStore(database.requestLogDao())
+
+    private val _seedCompletedNonce = MutableStateFlow(0)
+    val seedCompletedNonce: StateFlow<Int> = _seedCompletedNonce.asStateFlow()
 
     @Volatile
     var transferDir: File = storage.transferDir
@@ -66,31 +73,12 @@ class AppContainer(context: Context) {
         initScope.launch {
             runCatching {
                 storage.ensureDefaultContent()
-                if (database.siteDao().countSites() == 0) {
-                    database.siteDao().insertSite(
-                        SiteEntity(
-                            name = "Default Site",
-                            port = 8080,
-                            rootPath = storage.defaultSiteDir.canonicalPath,
-                            bindLan = false,
-                            directoryListing = true,
-                            corsEnabled = true,
-                            gzipEnabled = true,
-                            liveReload = true,
-                            isActive = true
-                        )
-                    )
-                }
-                val defaultDb = File(storage.databasesDir, "openhost_demo.sqlite")
-                if (!defaultDb.exists()) {
-                    sqliteManager.createDatabase("openhost_demo.sqlite").onSuccess {
-                        sqliteManager.seedSampleGuestbook(it)
-                    }
-                }
+                demoDataSeeder.seedIfFirstLaunch()
                 val pinHash = database.appSettingsDao().get("transfer_pin_hash")
                 val pinSalt = database.appSettingsDao().get("transfer_pin_salt")
                 transferPinHashPair = pinHash to pinSalt
                 transferExpiryEpochMs = database.appSettingsDao().get("transfer_expiry")?.toLongOrNull() ?: 0L
+                _seedCompletedNonce.value = _seedCompletedNonce.value + 1
             }.onFailure { err ->
                 android.util.Log.w("OpenHostApp", "Deferred startup initialization warning", err)
             }

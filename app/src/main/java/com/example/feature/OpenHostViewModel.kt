@@ -128,10 +128,23 @@ class OpenHostViewModel(application: Application) : AndroidViewModel(application
     private val _toastMessage = MutableStateFlow<String?>(null)
     val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
 
+    private val _demoDataBusy = MutableStateFlow(false)
+    val demoDataBusy: StateFlow<Boolean> = _demoDataBusy.asStateFlow()
+
     init {
         viewModelScope.launch {
             container.requestInspector.liveAccessLogs.collect { entry ->
                 _liveLogs.value = (listOf(entry) + _liveLogs.value).take(150)
+            }
+        }
+        viewModelScope.launch {
+            container.seedCompletedNonce.collect { nonce ->
+                if (nonce > 0) {
+                    refreshDatabases()
+                    refreshEditorFiles()
+                    refreshTransferFiles()
+                    refreshWorkspaceUsage()
+                }
             }
         }
         viewModelScope.launch(Dispatchers.IO) {
@@ -805,6 +818,54 @@ class OpenHostViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch(Dispatchers.IO) {
             _phpStatus.value = container.phpRuntime.detectRuntime(forceRefresh = true)
             showToast("Runtime status refreshed")
+        }
+    }
+
+    fun loadDemoData() {
+        if (_demoDataBusy.value) return
+        _demoDataBusy.value = true
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching {
+                container.demoDataSeeder.loadOrRestoreDemoData()
+            }.onSuccess { summary ->
+                refreshDatabases()
+                refreshEditorFiles()
+                refreshTransferFiles()
+                refreshWorkspaceUsage()
+                val msg = if (summary.totalAdded > 0) {
+                    "Demo data ready (+${summary.sitesAdded} sites, +${summary.databasesPrepared} DBs, +${summary.logsAdded} logs)"
+                } else {
+                    "All demo data is already loaded"
+                }
+                showToast(msg)
+            }.onFailure { err ->
+                showToast("Demo load failed: ${err.message}")
+            }
+            _demoDataBusy.value = false
+        }
+    }
+
+    fun resetDemoData() {
+        if (_demoDataBusy.value) return
+        _demoDataBusy.value = true
+        if (serverState.value.isRunning || serverState.value.transferRunning || serverState.value.dropRunning) {
+            container.siteServerManager.stopAll()
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching {
+                container.demoDataSeeder.resetDemoData()
+            }.onSuccess { summary ->
+                _editorState.value = _editorState.value.copy(selectedFile = null, content = "", dirty = false)
+                _dbState.value = _dbState.value.copy(selectedDb = null, selectedTable = null, sqlResult = null)
+                refreshDatabases()
+                refreshEditorFiles()
+                refreshTransferFiles()
+                refreshWorkspaceUsage()
+                showToast("Demo workspace reset (${summary.sitesAdded} sites, 3 SQLite DBs, ${summary.logsAdded} logs)")
+            }.onFailure { err ->
+                showToast("Demo reset failed: ${err.message}")
+            }
+            _demoDataBusy.value = false
         }
     }
 }

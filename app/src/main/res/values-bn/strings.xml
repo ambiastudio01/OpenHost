@@ -188,4 +188,13 @@
     <string name="diagnostics_android_api">অ্যান্ড্রয়েড API</string>
     <string name="diagnostics_active_ports">সক্রিয় পোর্ট</string>
     <string name="dashboard_sites_status">সাইটের অবস্থা</string>
+
+    <!-- Demo Data -->
+    <string name="settings_demo_title">ডেমো ডাটা প্যাক</string>
+    <string name="settings_demo_desc">এর মধ্যে রয়েছে ৬টি ওয়েবসাইট (HTML/CSS পোর্টফোলিও, PHP REST API, SQLite Guestbook, কাস্টম 404 সহ SPA ও Basic Auth ভল্ট), ৩টি SQLite ডেটাবেস, ৩টি MySQL প্রোফাইল, ১২টি Inspector লগ, Wi-Fi Transfer ও File Drop ফাইল এবং ৬টি কোড এডিটর স্ন্যাপশট।</string>
+    <string name="settings_demo_auth_hint">Vault ডেমো লগইন: demo / openhost123 (পোর্ট 8090)</string>
+    <string name="settings_demo_load">ডেমো ডাটা লোড</string>
+    <string name="settings_demo_reset">ডেমো রিসেট</string>
+    <string name="settings_demo_reset_title">ডেমো ওয়ার্কস্পেস রিসেট করবেন?</string>
+    <string name="settings_demo_reset_desc">এটি চলমান সার্ভার বন্ধ করে সব ডেমো সাইট, SQLite ডেটাবেস, MySQL প্রোফাইল, Transfer/Drop ফাইল, Inspector লগ এবং এডিটর স্ন্যাপশট নতুন করে তৈরি করবে।</string>
 </resources>

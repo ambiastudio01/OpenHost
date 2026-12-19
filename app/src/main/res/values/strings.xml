@@ -188,4 +188,13 @@
     <string name="diagnostics_android_api">Android API</string>
     <string name="diagnostics_active_ports">Active Ports</string>
     <string name="dashboard_sites_status">Site Status</string>
+
+    <!-- Demo Data -->
+    <string name="settings_demo_title">Demo Data Pack</string>
+    <string name="settings_demo_desc">Includes 6 websites (HTML/CSS portfolio, PHP REST API, SQLite Guestbook, SPA with custom 404, and Basic Auth vault), 3 populated SQLite databases, 3 saved MySQL profiles, 12 redacted Inspector logs, Wi-Fi Transfer &amp; File Drop samples, and 6 Code Editor snapshots.</string>
+    <string name="settings_demo_auth_hint">Vault demo login: demo / openhost123 (port 8090)</string>
+    <string name="settings_demo_load">Load Demo Data</string>
+    <string name="settings_demo_reset">Reset Demo Data</string>
+    <string name="settings_demo_reset_title">Reset demo workspace?</string>
+    <string name="settings_demo_reset_desc">This stops running servers and replaces all demo sites, SQLite databases, MySQL profiles, Transfer/Drop samples, Inspector logs, and editor snapshots with fresh sample data.</string>
 </resources>

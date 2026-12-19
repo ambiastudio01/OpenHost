@@ -111,12 +111,18 @@ interface SiteDao {
 
     @Query("SELECT COUNT(*) FROM sites")
     suspend fun countSites(): Int
+
+    @Query("DELETE FROM sites")
+    suspend fun clearAll()
 }
 
 @Dao
 interface RequestLogDao {
     @Query("SELECT * FROM request_logs ORDER BY timestamp DESC")
     fun observeLogs(): Flow<List<RequestLogEntity>>
+
+    @Query("SELECT COUNT(*) FROM request_logs")
+    suspend fun count(): Int
 
     @Insert
     suspend fun insert(log: RequestLogEntity)
@@ -129,6 +135,9 @@ interface RequestLogDao {
 interface FileDropDao {
     @Query("SELECT * FROM file_drop_items ORDER BY receivedAt DESC")
     fun observeItems(): Flow<List<FileDropItemEntity>>
+
+    @Query("SELECT COUNT(*) FROM file_drop_items")
+    suspend fun count(): Int
 
     @Insert
     suspend fun insert(item: FileDropItemEntity): Long
@@ -145,11 +154,17 @@ interface EditorSnapshotDao {
     @Query("SELECT * FROM editor_snapshots WHERE filePath = :path ORDER BY savedAt DESC")
     fun observeForFile(path: String): Flow<List<EditorSnapshotEntity>>
 
+    @Query("SELECT COUNT(*) FROM editor_snapshots")
+    suspend fun count(): Int
+
     @Insert
     suspend fun insert(snapshot: EditorSnapshotEntity)
 
     @Query("DELETE FROM editor_snapshots WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM editor_snapshots")
+    suspend fun clearAll()
 }
 
 @Dao
@@ -157,11 +172,17 @@ interface MysqlProfileDao {
     @Query("SELECT * FROM mysql_profiles ORDER BY createdAt DESC")
     fun observeProfiles(): Flow<List<MysqlProfileEntity>>
 
+    @Query("SELECT COUNT(*) FROM mysql_profiles")
+    suspend fun count(): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(profile: MysqlProfileEntity): Long
 
     @Delete
     suspend fun delete(profile: MysqlProfileEntity)
+
+    @Query("DELETE FROM mysql_profiles")
+    suspend fun clearAll()
 }
 
 @Dao
